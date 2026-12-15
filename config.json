@@ -1,0 +1,15 @@
+{
+  "announcements": [],
+  "featureFlags": {
+    "english": true,
+    "japanese": true,
+    "math": true,
+    "science": true,
+    "social": true,
+    "target": true,
+    "grades": true,
+    "calendar": true,
+    "timer": true,
+    "aiChat": true
+  }
+}
