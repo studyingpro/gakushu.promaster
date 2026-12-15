@@ -7219,7 +7219,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const uid = user.uid;
                 try {
                     const token = await user.getIdToken(true);
-                    const res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) });
+                    const res = await fetch(PM_API_BASE + '/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) });
                     if (res.ok) { try { await signOut(auth); } catch (e) {} return; }
                 } catch (e) { console.warn('Worker経由の削除に失敗。この端末から直接削除します', e); }
                 try {
@@ -7309,7 +7309,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 try { await updateDoc(doc(db, 'users', user.uid), { email: gmail, provider: 'google.com' }); } catch (e) {}
                 try {
                     const token = await user.getIdToken(true);
-                    await fetch('https://promaster-api.kawaa1456.workers.dev/account/use-google-email', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+                    await fetch(PM_API_BASE + '/account/use-google-email', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
                 } catch (e) {}
                 try { await user.reload(); } catch (e) {}
                 return gmail;
@@ -7464,7 +7464,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async adminListUsers() {
                 const user = auth.currentUser; if (!user) return {};
                 const token = await user.getIdToken();
-                const res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/users', { headers: { Authorization: 'Bearer ' + token } });
+                const res = await fetch(PM_API_BASE + '/admin/users', { headers: { Authorization: 'Bearer ' + token } });
                 if (!res.ok) return {};
                 const j = await res.json();
                 return j.users || {};
@@ -7511,7 +7511,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 } catch (e) { if (e && e.code === 'app/target-is-official') throw e; }
                 const token = await user.getIdToken();
                 let res;
-                try { res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) }); }
+                try { res = await fetch(PM_API_BASE + '/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) }); }
                 catch (e) { throw Object.assign(new Error('network'), { code: 'app/worker-unreachable' }); }
                 if (res.ok) return true;
                 let detail = ''; try { detail = (await res.json()).error || ''; } catch (e) {}
@@ -9939,6 +9939,14 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
         const REMOTE_CONFIG_URL = './config.json';
         /* 公開側（誰でも使える側）。学校専用のデータは、設定ファイルに入っていても読み込まない */
         const PM_PUBLIC = true;
+        /* 公開側のWorker（AI・アカウント削除など）。デプロイ後に、ここへWorkerのURLを入れる */
+        const PM_API_BASE = 'https://promaster-open-api.kawaa1456.workers.dev';
+        window.PM_API_BASE = PM_API_BASE;
+        async function pmAuthHeaders(extra) {
+            const h = Object.assign({}, extra || {});
+            try { const t = window.AppFirebase && window.AppFirebase.getIdToken ? await window.AppFirebase.getIdToken() : null; if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
+            return h;
+        }
         document.documentElement.classList.add('pm-public');
         window.PM_PUBLIC = true;
         const PM_SCHOOL_ONLY_KEYS = ['classes', 'globalSchedules', 'extraSections', 'ronriSections', 'summerTasks', 'summerTaskTitle', 'exams', 'examRanges', 'weekendBooth', 'weekendBoothItems', 'corners', 'tourSteps', 'protectedInFirestore'];
@@ -12350,7 +12358,7 @@ const dk = isDocked(d);
 
         async function fetchGeminiWithBackoff(payload, retries = 5, delay = 600, timeoutMs = 60000) {
                 let emptyRetries = 0;
-            const url = 'https://promaster-api.kawaa1456.workers.dev';
+            const url = PM_API_BASE;
             let lastError = null;
             for (let i = 0; i < retries; i++) {
                 const isLast = i === retries - 1;
@@ -12360,7 +12368,7 @@ const dk = isDocked(d);
                 try {
                     const response = await fetch(url, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: await pmAuthHeaders({ 'Content-Type': 'application/json' }),
                         body: JSON.stringify(payload),
                         signal: controller.signal
                     });
@@ -16101,9 +16109,9 @@ slogFillTimer();
             };
 
             try {
-                const response = await fetch('https://promaster-api.kawaa1456.workers.dev', {
+                const response = await fetch(PM_API_BASE, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: await pmAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify(payload)
                 });
                 const responseData = await response.json();
@@ -24178,7 +24186,7 @@ async function devUsageLoadTrend(selected) {
         }
 
 
-        const CMS_GEMINI_ENDPOINT = 'https://promaster-api.kawaa1456.workers.dev';
+        const CMS_GEMINI_ENDPOINT = PM_API_BASE;
         function cmsRenderSections() {
             const wrap = document.getElementById('cms-section-list');
             const empty = document.getElementById('cms-section-empty');
@@ -24300,7 +24308,7 @@ async function devUsageLoadTrend(selected) {
                 if (controller) controller.signal.addEventListener('abort', onUserCancel);
                 try {
                     const response = await fetch(CMS_GEMINI_ENDPOINT, {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        method: 'POST', headers: await pmAuthHeaders({ 'Content-Type': 'application/json' }),
                         body: JSON.stringify(payload), signal: timeoutController.signal,
                     });
                     clearTimeout(timeoutId);
@@ -25063,7 +25071,7 @@ async function devUsageLoadTrend(selected) {
         });
 
         window._pmReportCtx = null;
-        const PM_REPORT_URL = 'https://promaster-api.kawaa1456.workers.dev/report';
+        const PM_REPORT_URL = PM_API_BASE + '/report';
         function pmReportKey(kind, id, path) { return 'pm_reported:' + kind + ':' + id + ':' + path; }
         function pmReportDeviceId() {
             let d = safeStorage.get('pm_device_id');
