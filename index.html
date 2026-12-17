@@ -1264,7 +1264,12 @@ html.dark .dev-log-link { color: #e2e8f0; }
         select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8680' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
                  background-repeat:no-repeat; background-position:right .7rem center; background-size:1rem; padding-right:2.1rem !important; }
         ::placeholder { color:#a8a39b; opacity:1; }
-    </style>
+    .dev-env-chip{display:inline-block;margin-left:.6rem;padding:.15rem .65rem;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.12em;vertical-align:middle;}
+.dev-env-chip.is-school{background:rgba(27,122,82,.12);color:#1f5e41;border:1px solid rgba(27,122,82,.3);}
+.dev-env-chip.is-open{background:rgba(52,80,111,.10);color:#34506f;border:1px solid rgba(52,80,111,.28);}
+.dark .dev-env-chip.is-school{color:#8fc4a5;background:rgba(143,196,165,.12);border-color:rgba(143,196,165,.3);}
+.dark .dev-env-chip.is-open{color:#a9c1dc;background:rgba(169,193,220,.12);border-color:rgba(169,193,220,.3);}
+</style>
 <style>
 .pm-restricted-off{display:none !important}
 html.pm-public [data-pm-restricted],html.pm-public a[href="staff.html"],html.pm-public #lb-scope-class,html.pm-public #mypage-invite-card,html.pm-public #invite-setting-btn,html.pm-public #account-menu-class,html.pm-public #pm-staff-link{display:none !important}
@@ -3528,26 +3533,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <button onclick="pmOpenInviteModal()" class="shrink-0 text-xs font-semibold hover:underline" style="color:var(--pm-accent)">コードを入力</button>
             </div>
 
-            <div id="pm-ouen-card" class="hidden mt-4 relative rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-3 pr-10">
-                <a href="ouen.html?from=app" target="_blank" rel="noopener" class="block">
-                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">学習ProMaster 応援プロジェクト <span id="pm-ouen-state" class="ml-1 font-semibold" style="color:var(--pm-accent)"></span></p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">サーバー代・API利用料などの運営費を、友達や知人に任意で協力してもらう企画です。協力は完全に自由です。</p>
-                    <p class="text-xs font-semibold mt-1.5" style="color:var(--pm-accent)">くわしく見る →</p>
-                </a>
-                <button type="button" id="pm-ouen-close" aria-label="告知を閉じる" class="absolute top-2 right-2 w-7 h-7 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm leading-none">×</button>
-            </div>
-            <script>
-            (function () {
-                try {
-                    var el = document.getElementById('pm-ouen-card'); if (!el) return;
-                    var now = Date.now(), A = Date.parse('2026-11-29T00:00:00+09:00'), S = Date.parse('2026-12-01T00:00:00+09:00'), E = Date.parse('2026-12-15T00:00:00+09:00');
-                    if (now < A || now >= E) return;
-                    document.getElementById('pm-ouen-state').textContent = now < S ? '12/1スタート' : '募集中（〜12/14）';
-                    el.classList.remove('hidden');
-                    document.getElementById('pm-ouen-close').addEventListener('click', function () { el.classList.add('hidden'); });
-                } catch (e) {}
-            })();
-            </script>
 
                 <div id="mypage-testplan-card" class="mb-4"></div>
 
@@ -5087,23 +5072,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             </div>
         </section>
 
-        <section data-dev-panel="ouen" class="dev-panel hidden">
-            <div data-dev-panel-head></div>
-            <div class="dev-card space-y-3">
-                <p class="text-xs font-black text-slate-800 dark:text-slate-200">応援プロジェクト（資金協力）</p>
-                <p id="dev-ouen-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">読み込み中…</p>
-                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
-                    <p class="text-xs font-black text-slate-800 dark:text-slate-200">ページの閲覧状況</p>
-                    <p id="dev-ouen-views" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 leading-relaxed">読み込み中…</p>
-                    <div id="dev-ouen-viewers" class="space-y-1"></div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">1日1端末につき1回だけ数えます。ログインしていない人は人数だけで、誰かは分かりません。SNSに貼るリンクは「ouen.html?from=sns」にすると、経路別に数えられます。</p>
-                </div>
-                <a href="ouen-supporters.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black text-white" style="background:var(--pm-accent)">管理画面を開く</a>
-                <a href="staff.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black text-white" style="background:var(--pm-accent)">スタッフ管理を開く</a>
-                <a href="ouen.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 ml-1">募集ページを見る</a>
-                <p class="text-[10px] text-slate-400 leading-relaxed">管理画面は、開発者アカウントでログインして、「管理」タブから使います。申し込みの確認・受取額の記録・協力者コードの発行・協力者ページの投稿はそこで行います。</p>
-            </div>
-        </section>
 
         <section data-dev-panel="limit" class="dev-panel hidden">
             <div data-dev-panel-head></div>
@@ -22188,21 +22156,18 @@ async function devAutoEnter() {
         }
         const DEV_PANELS = [
             { key: 'home',        icon: 'layout-dashboard', label: 'ホーム',              group: null,               desc: '', short: '' },
-            { key: 'summertitle', icon: 'sun',              label: '長期休暇課題',        group: '公開・コンテンツ', desc: '夏休み・冬休みなどの課題コーナーの表示と名称を設定します。', short: '表示ON/OFF・名称' },
-            { key: 'terms',       icon: 'scroll-text',      label: '利用規約',            group: '公開・コンテンツ', desc: '利用規約の本文を編集し、必要なら全員に再同意を求めます。', short: '本文の編集・再同意' },
-            { key: 'photostore',  icon: 'images',           label: '写真保存',            group: '公開・コンテンツ', desc: '英コ・論表のセクションの「元の写真」を保管する場所です。', short: '元の写真の追加・削除' },
+            { key: 'terms',       icon: 'scroll-text',      label: '利用規約',            group: '利用者向け',     desc: '利用規約の本文を編集し、必要なら全員に再同意を求めます。', short: '本文の編集・再同意' },
             { key: 'usage',       icon: 'activity',         label: '利用状況・ログ',      group: '状況の確認',       desc: '誰が・いつ・どの画面や機能を使ったかを確認します。人数やページ別の集計（利用状況）と、IPアドレス・端末つきの記録（アクセスログ）を、タブで切り替えます。', short: '人数・ページ・機能・アクセスログ' },
             { key: 'feedback',    icon: 'message-circle',   label: 'フィードバック・報告', group: '状況の確認',       desc: '利用者から届いた不具合・デザイン・要望と、AIが作った編集案、「解答がおかしい」の報告とAIによる自動訂正の記録を確認します。', short: '声・報告・AIの編集案・訂正' },
             { key: 'health',      icon: 'heart-pulse',      label: '点検・セキュリティ',  group: '状況の確認',       desc: '通知の動作・ルールの状態・公開ページの安全性の自動点検（運営点検）と、危ない設定の洗い出し・不審なアクセスの検出（セキュリティ監視）です。', short: '自動点検・診断・不審なアクセス' },
             { key: 'users',       icon: 'users-round',      label: 'ユーザー・開発者',    group: 'ユーザー・制限',   desc: 'アカウント数の確認と、開発者のオン・オフができます。', short: '人数・開発者' },
-            { key: 'protect',     icon: 'lock',             label: '公開・利用の制限',    group: 'ユーザー・制限',   desc: '限定データの移行とワンタイムコードの発行（公開の制限）、AI解析の1日あたりの回数制限（利用制限）、機能ごとの点検・停止（モード管理）を、タブで切り替えます。', short: 'ワンタイムコード・回数制限・機能の停止' },
-            { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・制限',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' }
+            { key: 'limit',       icon: 'lock',             label: '利用制限・モード',    group: 'ユーザー・制限',   desc: 'AI解析の1日あたりの回数制限（利用制限）と、機能ごとの点検・停止（モード管理）を、タブで切り替えます。', short: '回数制限・機能の停止' },
             ];
         const DEV_MERGES = [
             { primary: 'usage',    tabs: [['usage', '利用状況'], ['accesslog', 'アクセスログ']] },
             { primary: 'feedback', tabs: [['feedback', 'フィードバック'], ['reports', '報告・訂正'], ['survey', 'アンケート']] },
             { primary: 'health',   tabs: [['health', '運営点検'], ['secmon', 'セキュリティ監視']] },
-            { primary: 'protect',  tabs: [['protect', '公開の制限'], ['limit', '利用制限'], ['mode', 'モード管理']] }
+            { primary: 'limit',    tabs: [['limit', '利用制限'], ['mode', 'モード管理']] }
         ];
         const DEV_MEMBER = {};
         DEV_MERGES.forEach(g => g.tabs.forEach(t => { DEV_MEMBER[t[0]] = g; }));
@@ -22211,6 +22176,8 @@ async function devAutoEnter() {
         function devPageBuild() {
             if (devPageBuilt) return;
             devPageBuilt = true;
+            ['protect', 'summertitle', 'photostore', 'ouen'].forEach(k => { const e = document.querySelector('#dev-settings-modal [data-dev-panel="' + k + '"]'); if (e) e.remove(); });
+            { const t = document.getElementById('dev-page-title-text'); if (t && !document.getElementById('dev-env-chip')) t.insertAdjacentHTML('afterend', '<span id="dev-env-chip" class="dev-env-chip is-open">公開用</span>'); }
             let side = '', chips = '', menu = '', lastGroup = null, menuGroup = null;
             DEV_PANELS.forEach(p => {
                 if (p.group && p.group !== lastGroup) side += `<p class="dev-side-group">${p.group}</p>`;
@@ -22289,7 +22256,7 @@ async function devAutoEnter() {
 
         const devAlerts = { feedback: 0, invites: 0, pledges: 0, pledgesOnly: 0, staffLogs: 0, dirty: false };
         const DEV_ALERT_LABELS = { feedback: '未対応のフィードバック', invites: 'ワンタイムコードの依頼', pledges: '応援プロジェクトの対応待ち（申し込み・スタッフの入力）' };
-        const DEV_ALERT_PANEL = { feedback: 'feedback', invites: 'protect', pledges: 'ouen' };
+        const DEV_ALERT_PANEL = { feedback: 'feedback', invites: 'limit', pledges: 'home' };
         function devAlertsPaint() {
             try {
                 devAlerts.dirty = !!cmsDirty;
