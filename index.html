@@ -4968,6 +4968,13 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     </div>
                     <span id="dev-user-count" class="text-sm font-black text-slate-800 dark:text-white">-</span>
                 </div>
+                <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4 text-blue-500 dark:text-cyan-400"></i>
+                        <span class="text-xs font-black text-slate-700 dark:text-slate-200">引っ越しの案内から来た人の数</span>
+                    </div>
+                    <span id="dev-moved-count" class="text-sm font-black text-slate-800 dark:text-white">-</span>
+                </div>
                 <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-3">
                     <h4 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="eye" class="w-4 h-4"></i><span>ユーザー目線で確認</span>
@@ -7526,6 +7533,16 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 window.currentAppTargetSchools = cleaned;
                 return cleaned;
             },
+            async markMoved(from) {
+                const u = auth.currentUser; if (!u || u.isAnonymous) return false;
+                try {
+                    const ref = doc(db, 'movedUsers', u.uid);
+                    const sn = await getDoc(ref);
+                    if (!sn.exists()) await setDoc(ref, { uid: u.uid, from: from, at: serverTimestamp() });
+                    return true;
+                } catch (e) { return false; }
+            },
+            async getMovedCount() { const r = await getCountFromServer(collection(db, 'movedUsers')); return r.data().count; },
             async setProfilePhoto(dataUrl) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
@@ -9913,8 +9930,9 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
         /* 前のURLから来た人のアイコン引き継ぎ：URLの「#p=券」を消して取っておき、登録・ログインが終わってから受け取る */
         (function () {
             try {
+                if (/^#m=1$/.test(String(location.hash || ''))) { localStorage.setItem('pm_moved', '1'); history.replaceState(null, '', location.pathname + location.search); }
                 const m = String(location.hash || '').match(/^#p=([0-9a-f]{64})$/);
-                if (m) { localStorage.setItem('pm_photo_ticket', JSON.stringify({ t: m[1], at: Date.now() })); history.replaceState(null, '', location.pathname + location.search); }
+                if (m) { localStorage.setItem('pm_moved', '1'); localStorage.setItem('pm_photo_ticket', JSON.stringify({ t: m[1], at: Date.now() })); history.replaceState(null, '', location.pathname + location.search); }
             } catch (e) {}
             let tries = 0;
             const iv = setInterval(async () => {
@@ -9933,6 +9951,19 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                     }
                 } catch (e) {}
                 try { localStorage.removeItem('pm_photo_ticket'); } catch (e) {}
+            }, 3000);
+        })();
+        /* 案内ページから来た人だけを数える：印を取っておき、ログインが終わってから、自分の分を1回だけ記録する */
+        (function () {
+            let tries = 0;
+            const iv = setInterval(async () => {
+                let on = false;
+                try { on = localStorage.getItem('pm_moved') === '1'; } catch (e) {}
+                if (!on || ++tries > 400) { clearInterval(iv); return; }
+                const u = window.currentAppUser;
+                if (!u || u.isAnonymous || !window.__pmProfileLoaded || !window.AppFirebase) return;
+                clearInterval(iv);
+                try { if (await window.AppFirebase.markMoved('public')) localStorage.removeItem('pm_moved'); } catch (e) {}
             }, 3000);
         })();
         async function pmAuthHeaders(extra) {
@@ -21974,6 +22005,7 @@ async function devAutoEnter() {
             try {
                 const count = await window.AppFirebase.getRegisteredUserCount();
                 setAll(count.toLocaleString('ja-JP') + ' 人');
+                try { const mv = document.getElementById('dev-moved-count'); if (mv) mv.textContent = (await window.AppFirebase.getMovedCount()).toLocaleString('ja-JP') + ' 人'; } catch (e) { const mv = document.getElementById('dev-moved-count'); if (mv) mv.textContent = '取得に失敗しました'; }
                 if (typeof pmCountUpIn === 'function') pmCountUpIn('#dev-user-count, #dev-hub-user-count');
             } catch (e) {
                 console.error('load user count error', e);
