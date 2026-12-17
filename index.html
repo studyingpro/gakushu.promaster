@@ -9942,6 +9942,31 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
         /* 公開側のWorker（AI・アカウント削除など）。デプロイ後に、ここへWorkerのURLを入れる */
         const PM_API_BASE = 'https://promaster-open-api.kawaa1456.workers.dev';
         window.PM_API_BASE = PM_API_BASE;
+        /* 前のURLから来た人のアイコン引き継ぎ：URLの「#p=券」を消して取っておき、登録・ログインが終わってから受け取る */
+        (function () {
+            try {
+                const m = String(location.hash || '').match(/^#p=([0-9a-f]{64})$/);
+                if (m) { localStorage.setItem('pm_photo_ticket', JSON.stringify({ t: m[1], at: Date.now() })); history.replaceState(null, '', location.pathname + location.search); }
+            } catch (e) {}
+            let tries = 0;
+            const iv = setInterval(async () => {
+                let tk = null;
+                try { tk = JSON.parse(localStorage.getItem('pm_photo_ticket') || 'null'); } catch (e) {}
+                if (!tk || !tk.t || Date.now() - tk.at > 3600 * 1000 || ++tries > 400) { clearInterval(iv); try { localStorage.removeItem('pm_photo_ticket'); } catch (e) {} return; }
+                const u = window.currentAppUser;
+                if (!u || u.isAnonymous || !window.__pmProfileLoaded || !window.AppFirebase) return;
+                if (window.currentAppProfilePhoto) { clearInterval(iv); try { localStorage.removeItem('pm_photo_ticket'); } catch (e) {} return; }
+                clearInterval(iv);
+                try {
+                    const r = await fetch(PM_API_BASE + '/photo/take', { method: 'POST', headers: await pmAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ ticket: tk.t }) });
+                    if (r.ok) {
+                        const j = await r.json();
+                        if (j && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(j.photo || '')) { await window.AppFirebase.setProfilePhoto(j.photo); showToast('アイコンを引き継ぎました'); try { if (typeof renderStudyProfile === 'function') renderStudyProfile(); } catch (e) {} }
+                    }
+                } catch (e) {}
+                try { localStorage.removeItem('pm_photo_ticket'); } catch (e) {}
+            }, 3000);
+        })();
         async function pmAuthHeaders(extra) {
             const h = Object.assign({}, extra || {});
             try { const t = window.AppFirebase && window.AppFirebase.getIdToken ? await window.AppFirebase.getIdToken() : null; if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
