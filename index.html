@@ -22143,7 +22143,7 @@ async function devAutoEnter() {
             const stats = document.getElementById('dev-users-stats');
             if (stats) stats.innerHTML = [['全ユーザー', all.length], ['開発者', cnt('official')], ['スタッフ', cnt('staff')], ['BAN中', cnt('ban')]].map(([k, v]) => `<div class="du-stat"><b>${v}</b><span>${k}</span></div>`).join('');
             const fl = document.getElementById('dev-users-filters');
-            if (fl) fl.innerHTML = [['all', 'すべて'], ['official', '開発者'], ['staff', 'スタッフ'], ['ban', 'BAN中'], ...(det.ok.members ? [['member', 'コード認証済']] : []), ['incomplete', 'プロフィール未完了']]
+            if (fl) fl.innerHTML = [['all', 'すべて'], ['official', '開発者'], ['staff', 'スタッフ'], ['ban', 'BAN中'], ...(det.ok.members && !window.PM_PUBLIC ? [['member', 'コード認証済']] : []), ['incomplete', 'プロフィール未完了']]
                 .map(([k, l]) => `<button type="button" onclick="devUsersSetFilter('${k}')" class="du-chip${devUsersFilter === k ? ' on' : ''}">${l}<i>${cnt(k)}</i></button>`).join('');
             const q = ((document.getElementById('dev-official-search') || {}).value || '').trim().toLowerCase();
             let list = all.filter(p => devUsersMatches(p, devUsersFilter));
